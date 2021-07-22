@@ -1,0 +1,26 @@
+This page is to document which parts of the codegen need to be done before the new codegen can be used for the Blender niftools addon. Guiding this structure is the [https://github.com/niftools/nifxml/wiki the nifxml wiki]. All features of the xml format should be documented there (and the wiki should be amended if it isn't). This page should then reflect that structure on the completed/uncompleted level, being able to put each attribute in completed/not completed.
+
+__TOC__
+
+= Uncompleted =
+
+== niftoolsxml ==
+
+* version: I don't think it is available anywhere from the generated code which version of the xml it was based on.
+
+== version ==
+
+Ignores default game setting with {{}}, and instead treats them as different games. Games with apostrophes in them also mess up the generated code (because they lead to non-closed apostrophes). Also, it seems that the multiple games per version format is not supported, as the code checks for one long string.
+
+* supported: incorrectly also checked for in conditions
+* custom: incorrectly also checked for in conditions
+* ext: ignores the fact that the default extension (nif) is also possible in conditions, and incorrectly sets this when setting the version.
+
+= Completed =
+
+== version ==
+
+* id
+* num
+* user
+* bsver
