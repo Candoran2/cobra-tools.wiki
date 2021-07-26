@@ -16,6 +16,23 @@ Ignores default game setting with <code>{{}}</code>, and instead treats them as 
 * custom: incorrectly also checked for in conditions
 * ext: ignores the fact that the default extension (nif) is also possible in conditions, and incorrectly sets this when setting the version.
 
+== module ==
+
+* priority: I don't think this is used (might not need to be reflected in the implementation, because there is no real order).
+* depends: I don't think this is used.
+* custom: I don't think this is used.
+
+== basic ==
+I don't ''think'' reading these is used in any part of the code generation. Most of the basic types are referenced in io.py (but not all). Because of that, a number of the attributes that are specified in the xml are implied, but not explicitly laid out (and could conflict with what is written in the xml).
+
+* name
+* boolean
+* integral
+* countable
+* generic
+* size
+* convertible
+
 = Completed =
 
 == version ==
@@ -24,3 +41,17 @@ Ignores default game setting with <code>{{}}</code>, and instead treats them as 
 * num
 * user
 * bsver
+
+== module ==
+
+* name: used for the paths of the various output files.
+
+== token ==
+
+* name: essentially ignored, but doesn't matter for implementation
+* attrs
+
+== token name ==
+
+* token
+* string
