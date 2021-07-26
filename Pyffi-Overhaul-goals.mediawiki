@@ -33,6 +33,12 @@ I don't ''think'' reading these is used in any part of the code generation. Most
 * size
 * convertible
 
+== enum ==
+
+* module: ignored
+* ver1: debatable whether this needs to be implemented, since class definitions only affect what is written when they are used - and fields which use enums should have similar conditional regardless.
+* versions: see ver1
+
 = Completed =
 
 == version ==
@@ -55,3 +61,15 @@ I don't ''think'' reading these is used in any part of the code generation. Most
 
 * token
 * string
+
+== enum ==
+
+* name
+* type: used correctly to determine which enum base it inherits from
+* prefix: ignored, which is fine for a python implementation since the values are class-bound
+
+== option ==
+These values can be correctly accessed on their owning enum by using <code>EnumClassName.OptionName</code>. Moreover, the options can be looped over by looping over the class (itself, not an instance) and the names and values can be gotten from those individually.
+
+* value
+* name
