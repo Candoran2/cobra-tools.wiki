@@ -39,6 +39,44 @@ I don't ''think'' reading these is used in any part of the code generation. Most
 * ver1: debatable whether this needs to be implemented, since class definitions only affect what is written when they are used - and fields which use enums should have similar conditional regardless.
 * versions: see ver1
 
+== bitfield ==
+No easy way to get all the members of a bitfield like there is for enum.
+
+* versions: see enum ver1
+
+== struct ==
+
+* generic
+* size
+* convertible
+* versions: debatable whether this needs to be implemented, because the structs will obviously not be present in files which they cannot appear in, and (if code is structured properly) won't try to write them in nif versions they don't appear in.
+* ver1: see versions
+* ver2: see versions
+* module: implemented for niobject, but not struct
+
+== field ==
+* suffix: This is not strictly necessary, but it would provide a solution to the fact that at the moment, fields with different types but the same names and different default values override each other, meaning that always the last default value is used. That is about the only need I see for this in our implementation.
+* calc: Not used at all at the moment. Difficult because it can contain some extra expressions (#LEN[]#, #THEN#, #ELSE#), and it may depend on different fields in the same block/compound, so there is potential for circular logic.
+* template
+* binary
+* range
+* excludeT: it is implemented, but it is interpreted as an alias for <code>cond="!excludeTValue"</code>. However, I don't think that is correct, since conditions in cond refer to fields on the same object, not type checking.
+* onlyT: see excludeT (except it's <code>cond="onlyTValue"</code>).
+
+== default ==
+Not implemented at all, I believe.
+
+* type
+* value
+* versions
+
+== niobject ==
+
+* abstract: not sure this needs to be implemented, since whether something can show up in a nif file or not doesn't matter for the codegen (I suppose it might not have a read/write function).
+* ver1: not implemented. Debatable whether it needs to, although I suppose it might help when reading a nif file (only needing to check for certain block types).
+* ver2: see ver1
+* versions: see ver1
+
 = Completed =
 
 == version ==
@@ -73,3 +111,42 @@ These values can be correctly accessed on their owning enum by using <code>EnumC
 
 * value
 * name
+
+== bitfield ==
+
+* name
+* storage
+
+== member ==
+
+* width
+* pos
+* mask
+* name
+* type
+* default
+
+== bitflags ==
+Currently implemented as a bitfield with specific settings (with all the good/bad that comes with that). Don't know if it warrants a separate implementation using the enum library's IntFlag class.
+
+== compound ==
+
+* name
+
+== field ==
+
+* name
+* type
+* arg
+* arr1
+* arr2
+* cond
+* ver1
+* ver2
+* vercond
+
+== niobject ==
+
+* name
+* inherit
+* module: This is the only tag for which codegen currently does something with modules by using them for file organization. Each module gets a folder within the niobject folder, and the class files are put within those.
