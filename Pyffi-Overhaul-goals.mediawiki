@@ -12,9 +12,10 @@ __TOC__
 
 Ignores default game setting with <code>{{}}</code>, and instead treats them as different games. Games with apostrophes in them also mess up the generated code (because they lead to non-closed apostrophes). Also, it seems that the multiple games per version format is not supported, as the code checks for one long string.
 
+* num: currently, the version is set/checked with the attribute printed 'raw' into the generated code. However, this doesn't work for the nifxml num attribute, which has entries like '3.0.0.0', which must be treated as a string, and therefore requires quotes around it. Meanwhile, version conditions in fields ''are'' parsed correctly. 
 * supported: incorrectly also checked for in conditions
 * custom: incorrectly also checked for in conditions
-* ext: ignores the fact that the default extension (nif) is also possible in conditions, and incorrectly sets this when setting the version.
+* ext: ignores the fact that the default extension (nif) is also possible in conditions, and incorrectly sets this when setting the version. Also, puts them 'raw' into the files, meaning they're treated as (undefined) variables rather than strings.
 
 == module ==
 
@@ -82,7 +83,6 @@ Not implemented at all, I believe.
 == version ==
 
 * id
-* num
 * user
 * bsver
 
