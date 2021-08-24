@@ -48,7 +48,7 @@ No easy way to get all the members of a bitfield like there is for enum.
 == struct ==
 
 * generic
-* size
+* size: debatable whether it needs to be implemented, since it is a consequence of the size of the individual fields in the struct
 * convertible
 * versions: debatable whether this needs to be implemented, because the structs will obviously not be present in files which they cannot appear in, and (if code is structured properly) won't try to write them in nif versions they don't appear in.
 * ver1: see versions
@@ -73,7 +73,7 @@ Not implemented at all, I believe.
 
 == niobject ==
 
-* abstract: not sure this needs to be implemented, since whether something can show up in a nif file or not doesn't matter for the codegen (I suppose it might not have a read/write function).
+* abstract: not sure this needs to be implemented, since whether something can show up in a nif file or not doesn't matter for the codegen (I suppose it might not have or need a read/write function).
 * ver1: not implemented. Debatable whether it needs to, although I suppose it might help when reading a nif file (only needing to check for certain block types).
 * ver2: see ver1
 * versions: see ver1
