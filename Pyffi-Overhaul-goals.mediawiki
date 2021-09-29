@@ -10,18 +10,16 @@ __TOC__
 
 == version ==
 
-Ignores default game setting with <code>{{}}</code>, and instead treats them as different games. Games with apostrophes in them also mess up the generated code (because they lead to non-closed apostrophes). Also, it seems that the multiple games per version format is not supported, as the code checks for one long string.
+The element text is evaluated correctly according to the nifxml spec. However, like Hendrix said, the spec itself is a list separated by commas rather than spaces, which is not in line with general xml spec. Needs to be decided whether that needs to be adjusted, or is fine as-is.
 
-* num: currently, the version is set/checked with the attribute printed 'raw' into the generated code. However, this doesn't work for the nifxml num attribute, which has entries like '3.0.0.0', which must be treated as a string, and therefore requires quotes around it. Meanwhile, version conditions in fields ''are'' parsed correctly. 
-* supported: incorrectly also checked for in conditions
+* num: This is checked for as `inst.num == ...`. However, in field attributes like since/ver1 and until/ver2, this is checked as `inst.version == ...`.
+* user: This is checked for as `inst.user == ...`. However, in vercond, this is checked as `inst.user_version == ...`. This ''could'' be remedied by letting the global version tokens also apply to the attribute names of versions (except without the enclosing ##). There are two problems with this:
+** It would let special attributes like `ext`, `custom` and `supported` be overwritten depending on the token.
+** It would make the 'global' token a special token (without there being any such indication in the xml file itself), and require non-standard token application (to attribute names instead of attribute values, and without the enclosing ## which, while convention, are not strictly necessary for token function).
+* bsver: This is checked for as `inst.bsver == ...`. However, in vercond, this is checked as `inst.bs_header.bs_version == ...`. A similar situation as with the `user` attribute.
+* supported: incorrectly checked for in conditions, instead of 
 * custom: incorrectly also checked for in conditions
-* ext: ignores the fact that the default extension (nif) is also possible in conditions, and incorrectly sets this when setting the version. Also, puts them 'raw' into the files, meaning they're treated as (undefined) variables rather than strings.
-
-== module ==
-
-* priority: I don't think this is used (might not need to be reflected in the implementation, because there is no real order).
-* depends: I don't think this is used.
-* custom: I don't think this is used.
+* ext: ignores the fact that the default extension (nif, or whatever the format name is) is also possible in conditions, and incorrectly sets this when setting the version. Also, puts them 'raw' into the files, meaning they're treated as (undefined) variables rather than strings.
 
 == basic ==
 I don't ''think'' reading these is used in any part of the code generation. Most of the basic types are referenced in io.py (but not all). Because of that, a number of the attributes that are specified in the xml are implied, but not explicitly laid out (and could conflict with what is written in the xml).
@@ -36,9 +34,8 @@ I don't ''think'' reading these is used in any part of the code generation. Most
 
 == enum ==
 
-* module: ignored
-* ver1: debatable whether this needs to be implemented, since class definitions only affect what is written when they are used - and fields which use enums should have similar conditional regardless.
-* versions: see ver1
+* ver1: Debatable whether this needs to be implemented, since class definitions only affect what is written when they are used - and fields which use enums should have a similar conditional regardless.
+* versions: see ver1.
 
 == bitfield ==
 No easy way to get all the members of a bitfield like there is for enum.
@@ -53,23 +50,13 @@ No easy way to get all the members of a bitfield like there is for enum.
 * versions: debatable whether this needs to be implemented, because the structs will obviously not be present in files which they cannot appear in, and (if code is structured properly) won't try to write them in nif versions they don't appear in.
 * ver1: see versions
 * ver2: see versions
-* module: implemented for niobject, but not struct
 
 == field ==
-* suffix: This is not strictly necessary, but it would provide a solution to the fact that at the moment, fields with different types but the same names and different default values override each other, meaning that always the last default value is used. That is about the only need I see for this in our implementation.
+* suffix: This is not strictly necessary.
+* type: Implemented, but only for static types. Codegen errors when type="#T#" is used. There is only one instance in nif.xml, as far as I can tell, where a struct is actually used in multiple places with different values for this, i.e. the "Key" struct.
 * calc: Not used at all at the moment. Difficult because it can contain some extra expressions (#LEN[]#, #THEN#, #ELSE#), and it may depend on different fields in the same block/compound, so there is potential for circular logic.
-* template
 * binary
 * range
-* excludeT: it is implemented, but it is interpreted as an alias for <code>cond="!excludeTValue"</code>. However, I don't think that is correct, since conditions in cond refer to fields on the same object, not type checking.
-* onlyT: see excludeT (except it's <code>cond="onlyTValue"</code>).
-
-== default ==
-Not implemented at all, I believe.
-
-* type
-* value
-* versions
 
 == niobject ==
 
@@ -81,14 +68,18 @@ Not implemented at all, I believe.
 = Completed =
 
 == version ==
+Games associated with versions are correctly checked/identified, using enums. However, the actual checks themselves still suffer from faults listed in the uncompleted section.
 
 * id
-* user
-* bsver
 
 == module ==
 
+Most of the attributes are stored on the module and can be accessed by Python, but have no inherent functionality. However, I do not think they are strictly necessary for the current functionality of pyffi.
+
 * name: used for the paths of the various output files.
+* priority: Stored on the module as __priority__, an int.
+* depends: Stored on the module as __depends__, a list of module names.
+* custom: Stored on the module as __custom__, a bool.
 
 == token ==
 
@@ -105,6 +96,7 @@ Not implemented at all, I believe.
 * name
 * type: used correctly to determine which enum base it inherits from
 * prefix: ignored, which is fine for a python implementation since the values are class-bound
+* module
 
 == option ==
 These values can be correctly accessed on their owning enum by using <code>EnumClassName.OptionName</code>. Moreover, the options can be looped over by looping over the class (itself, not an instance) and the names and values can be gotten from those individually.
@@ -116,6 +108,7 @@ These values can be correctly accessed on their owning enum by using <code>EnumC
 
 * name
 * storage
+* module
 
 == member ==
 
@@ -129,9 +122,10 @@ These values can be correctly accessed on their owning enum by using <code>EnumC
 == bitflags ==
 Currently implemented as a bitfield with specific settings (with all the good/bad that comes with that). Don't know if it warrants a separate implementation using the enum library's IntFlag class.
 
-== compound ==
+== struct ==
 
 * name
+* module
 
 == field ==
 
@@ -140,13 +134,22 @@ Currently implemented as a bitfield with specific settings (with all the good/ba
 * arg
 * arr1
 * arr2
+* template
 * cond
 * ver1
 * ver2
 * vercond
+* excludeT
+* onlyT
+
+== default ==
+
+* type
+* value
+* versions
 
 == niobject ==
 
 * name
 * inherit
-* module: This is the only tag for which codegen currently does something with modules by using them for file organization. Each module gets a folder within the niobject folder, and the class files are put within those.
+* module
