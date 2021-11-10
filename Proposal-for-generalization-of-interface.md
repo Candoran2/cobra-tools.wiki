@@ -22,7 +22,7 @@ Some extra functions may exist:
 # Tag-specific requirements or functions
 ## Basic
 Additional optional function on the basic types:
-* Class- or static method `functions_for_stream`. This returns a read, write, read_array and write_array function for that specific stream. These can be simple wrappers for the existing functionality, but presumably at least some of these are faster.
+* Class- or static method `functions_for_stream`. This returns a read, write, read_array and write_array function for that specific stream instance. These can be simple wrappers for the existing functionality, but presumably at least some of these are faster.
   - Function signature: `functions_for_stream(stream)`
 ## Bitfield, bitflags and enum
 Bitfield, bitflags and enum classes _must_ have the `from_value` function.
