@@ -8,6 +8,10 @@ __TOC__
 
 * version: I don't think it is available anywhere from the generated code which version of the xml it was based on.
 
+== verattr ==
+
+* index: ignored
+
 == version ==
 
 * supported: ignored
@@ -59,6 +63,10 @@ No easy way to get all the members of a bitfield like there is for enum.
 * versions: see ver1
 
 = Completed =
+
+== verattr ==
+* name
+* access
 
 == version ==
 Games associated with versions are correctly checked/identified, using enums. However, like Hendrix said, the spec itself is a list separated by commas rather than spaces, which is not in line with general xml spec. It was decided that this is fine for now.
