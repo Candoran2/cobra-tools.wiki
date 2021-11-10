@@ -10,16 +10,9 @@ __TOC__
 
 == version ==
 
-The element text is evaluated correctly according to the nifxml spec. However, like Hendrix said, the spec itself is a list separated by commas rather than spaces, which is not in line with general xml spec. Needs to be decided whether that needs to be adjusted, or is fine as-is.
-
-* num: This is checked for as `inst.num == ...`. However, in field attributes like since/ver1 and until/ver2, this is checked as `inst.version == ...`.
-* user: This is checked for as `inst.user == ...`. However, in vercond, this is checked as `inst.user_version == ...`. This ''could'' be remedied by letting the global version tokens also apply to the attribute names of versions (except without the enclosing ##). There are two problems with this:
-** It would let special attributes like `ext`, `custom` and `supported` be overwritten depending on the token.
-** It would make the 'global' token a special token (without there being any such indication in the xml file itself), and require non-standard token application (to attribute names instead of attribute values, and without the enclosing ## which, while convention, are not strictly necessary for token function).
-* bsver: This is checked for as `inst.bsver == ...`. However, in vercond, this is checked as `inst.bs_header.bs_version == ...`. A similar situation as with the `user` attribute.
-* supported: incorrectly checked for in conditions, instead of 
-* custom: incorrectly also checked for in conditions
-* ext: ignores the fact that the default extension (nif, or whatever the format name is) is also possible in conditions, and incorrectly sets this when setting the version. Also, puts them 'raw' into the files, meaning they're treated as (undefined) variables rather than strings.
+* supported: ignored
+* custom: ignored
+* ext: ignored
 
 == basic ==
 I don't ''think'' reading these is used in any part of the code generation. Most of the basic types are referenced in io.py (but not all). Because of that, a number of the attributes that are specified in the xml are implied, but not explicitly laid out (and could conflict with what is written in the xml).
@@ -68,7 +61,7 @@ No easy way to get all the members of a bitfield like there is for enum.
 = Completed =
 
 == version ==
-Games associated with versions are correctly checked/identified, using enums. However, the actual checks themselves still suffer from faults listed in the uncompleted section.
+Games associated with versions are correctly checked/identified, using enums. However, like Hendrix said, the spec itself is a list separated by commas rather than spaces, which is not in line with general xml spec. It was decided that this is fine for now.
 
 * id
 
