@@ -11,11 +11,11 @@ Some arguments may be optional for some classes, but all must be able to accept 
 ## Additional functions
 Some extra functions may exist:
 * Class- or static method `from_value`. Returns an instance of the same type as instantiation of this class, based on the value input. Implies that it is context-independent and doesn’t need any other arguments.
-  - Function signature: `to_stream(stream, instance)`
-* Class- or static method `create_array` which creates an array with the specified dimensions, potentially with the value of default. If this exists, it is presumed to be preferable to populating an array with separately instanced objects.
-  - Function signature: `create_array(arr1=0, arr2=None, default=None, context=None, arg=None, template=None)`
+  - Function signature: `from_value(value)`
+* Class- or static method `create_array` which creates an array with the specified dimensions, potentially with the value of default. If this exists, it is presumed to be preferable to populating an array with separately instanced objects. Important: This may not use `Array.from_stream` or `Array.from_value` for its own type, since that will cause an infinite recursion (as they both use `create_array` if present on the type).
+  - Function signature: `create_array(shape, default=None, context=None, arg=None, template=None)`
 * Class- or static method `read_array`, which reads an array of this class from the stream and returns it. If this exists, it is presumed to be preferable to reading them sequentially. Important: This may not use `Array.from_stream` for its own type, since that will cause an infinite recursion (as Array.from_stream uses read_array if present on the type). 
-  - Function signature: `read_array(stream, arr1, arr2, context, arg, template)`
+  - Function signature: `read_array(stream, shape, context, arg, template)`
 * Class- or static method `write_array`, which writes instance that quacks like the one returned from read_array and create_array onto the stream. If this exists, it is presumed to be preferable to writing them sequentially. Important: This may not use `Array.to_stream` for its own type, since that will cause an infinite recursion (as Array.to_stream uses write_array if present on the type).
   - Function signature: `write_array(stream, array)`
 
@@ -26,3 +26,19 @@ Additional optional function on the basic types:
   - Function signature: `functions_for_stream(stream)`
 ## Bitfield, bitflags and enum
 Bitfield, bitflags and enum classes _must_ have the `from_value` function.
+
+
+# Handler classes
+## Array
+* Instantiation: Will check existence of `create_array` for the intended type and use that if available. Otherwise, create an array-like list containing the separate objects.
+  - Function signature: `Array(shape, dtype, context, arg=None, template=None)`
+* Class method `from_stream`. Will check existence of `read_array` for the intended type and use that if available. Otherwise, read the elements of the array one by one by calling `from_stream` on the class.
+  - Function signature: `from_stream(stream, shape, dtype, context, arg=None, template=None)`
+* Class method `to_stream`. Will check existence of `write_array` for the intended type and use that if available. Otherwise, write the elements of the array one by one by calling `to_stream` on the class.
+  - Function signature: `to_stream(stream, instance, <shape?>, dtype, context, arg=None, template=None)`
+* Class method `from_value`. Will check existence of `create_array` for the intended type and use that if available. Otherwise, use `from_value` of the intended type to create the instances for every element of the array.
+  - Function signature: `from_value(shape, dtype, value)`
+
+## ContextReference
+
+## IoFile
