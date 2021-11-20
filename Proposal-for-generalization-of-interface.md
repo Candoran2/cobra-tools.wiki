@@ -18,7 +18,7 @@ Some extra functions may exist:
 * Class- or static method `read_array`, which reads an array of this class from the stream and returns it. If this exists, it is presumed to be preferable to reading them sequentially. Important: This may not use `Array.from_stream` for its own type, since that will cause an infinite recursion (as Array.from_stream uses read_array if present on the type). 
   - Function signature: `read_array(stream, shape, context, arg, template)`
 * Class- or static method `write_array`, which writes instance that quacks like the one returned from read_array and create_array onto the stream. If this exists, it is presumed to be preferable to writing them sequentially. Important: This may not use `Array.to_stream` for its own type, since that will cause an infinite recursion (as Array.to_stream uses write_array if present on the type).
-  - Function signature: `write_array(stream, array)`
+  - Function signature: `write_array(stream, instance)`
 
 # Tag-specific requirements or functions
 ## Basic
