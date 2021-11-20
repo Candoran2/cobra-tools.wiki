@@ -20,6 +20,14 @@ Some extra functions may exist:
 * Class- or static method `write_array`, which writes instance that quacks like the one returned from read_array and create_array onto the stream. If this exists, it is presumed to be preferable to writing them sequentially. Important: This may not use `Array.to_stream` for its own type, since that will cause an infinite recursion (as Array.to_stream uses write_array if present on the type).
   - Function signature: `write_array(stream, instance)`
 
+### Instance functions
+
+The read(stream) and write(stream) instance methods _may_ exist for a given object, but there is no such guarantee. If they do exist, there are two possible reasons.
+
+The first is interaction with inheritance - there needs to be a way of reading the fields of the parent class before reading the fields specific to the child class, so the function that reads the fields must be separate from the one that creates the instance. Of course, this could also be achieved with a class method - one might argue this offers slightly more flexibility in that the object into which the fields are read doesn't necessarily have to be an object of this class. However, this brings us to the second reason:
+
+Compatibility with existing cobra-tools code. Leaving the read and write functions mostly as they are means that there hopefully isn't major work required to obtain compatibility with the new system.
+
 # Tag-specific requirements or functions
 ## Basic
 Additional optional function on the basic types:
@@ -30,6 +38,7 @@ Additional optional function on the basic types:
       - `write(instance)`
       - `read_array(shape)`
       - `write_array(instance)`
+
 ## Bitfield, bitflags and enum
 Bitfield, bitflags and enum classes _must_ have the `from_value` function.
 
