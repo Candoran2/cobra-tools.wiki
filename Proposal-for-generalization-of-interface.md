@@ -48,3 +48,4 @@ Bitfield, bitflags and enum classes _must_ have the `from_value` function.
 ## ContextReference
 
 ## IoFile
+IoFile (and anything that inherits from it) will use the `basic_map` class variable to 'register' basic types to the stream. This must be a dictionary that maps the class name to the actual basic's class. It will check all the classes in that dict and only register those types that have the functions_for_stream method. It then assigns them to `read_<name>()`, `write_<name>(instance)`, `read_<name>s(shape)` and `write_<name>s(instance)` on the stream, where `<name>` is the all lowercase name of the basic type. Note that the default IoFile has no basic types.
