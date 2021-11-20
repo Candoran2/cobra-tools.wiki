@@ -6,6 +6,7 @@ Every class must have three basic functions:
   - Function signature: `from_stream(stream, context, arg, template)`
 * Class- or static method `to_stream` which writes an instance that quacks like the object returned by instantiation/reading of this class.
   - Function signature: `to_stream(stream, instance)`
+
 Some arguments may be optional for some classes, but all must be able to accept them.
 
 ## Additional functions
