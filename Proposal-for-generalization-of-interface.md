@@ -38,6 +38,10 @@ Additional optional function on the basic types:
 ## Bitfield, bitflags and enum
 Bitfield, bitflags and enum classes _must_ have the `from_value` function.
 
+## Structs
+Useful function on struct classes:
+* Class- or static method `_get_filtered_attribute_list`. Takes an instance, presumably of that class or whatever objects are created by \_\_new\_\_, and returns an iterator that returns `field_name, field_type, arguments` for every field of which the conditions evaluate to true. Arguments are the arguments necessary for initiation of the field, except for context and set_default. In other words, (shape, dtype, arg, template) for Array and (arg, template) for everything else. In conjunction with Array's `_get_filtered_attribute_list`, can be used to parse the entire object hierarchy. Useful for many things. For example, it could be used to replicate the read_fields and write_fields functions.
+  - Function signature: `_get_filtered_attribute_list(instance)`
 
 # Handler classes
 ## Array
@@ -49,6 +53,8 @@ Bitfield, bitflags and enum classes _must_ have the `from_value` function.
   - Function signature: `to_stream(stream, instance, <shape?>, dtype, context, arg=None, template=None)`
 * Class method `from_value`. Will check existence of `create_array` for the intended type and use that if available. Otherwise, use `from_value` of the intended type to create the instances for every element of the array.
   - Function signature: `from_value(shape, dtype, value)`
+* Class method `_get_filtered_attribute_list`. Serves a similar purpose as the struct function of the same name, but has a different function signature. Moreover, since an array doesn't have fields, it iterates over its entries/rows instead and uses the index rather than the field name. So it iterates over `index, entry_type, arguments`.
+  - Function signature: `_get_filtered_attribute_list(instance, dtype)`
 
 ## ContextReference
 
