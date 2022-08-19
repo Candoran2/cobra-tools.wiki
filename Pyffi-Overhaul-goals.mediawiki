@@ -19,15 +19,8 @@ __TOC__
 * ext: ignored
 
 == basic ==
-I don't ''think'' reading these is used in any part of the code generation. Most of the basic types are referenced in io.py (but not all). Because of that, a number of the attributes that are specified in the xml are implied, but not explicitly laid out (and could conflict with what is written in the xml).
 
-* name
-* boolean
-* integral
-* countable
-* generic
-* size
-* convertible
+* boolean: Because of Python, basically any type can be used as a boolean, especially the (often numeric) basic types.
 
 == enum ==
 
@@ -41,16 +34,13 @@ No easy way to get all the members of a bitfield like there is for enum.
 
 == struct ==
 
-* generic
 * size: debatable whether it needs to be implemented, since it is a consequence of the size of the individual fields in the struct
-* convertible
 * versions: debatable whether this needs to be implemented, because the structs will obviously not be present in files which they cannot appear in, and (if code is structured properly) won't try to write them in nif versions they don't appear in.
 * ver1: see versions
 * ver2: see versions
 
 == field ==
 * suffix: This is not strictly necessary.
-* type: Implemented, but only for static types. Codegen errors when type="#T#" is used. There is only one instance in nif.xml, as far as I can tell, where a struct is actually used in multiple places with different values for this, i.e. the "Key" struct.
 * calc: Not used at all at the moment. Difficult because it can contain some extra expressions (#LEN[]#, #THEN#, #ELSE#), and it may depend on different fields in the same block/compound, so there is potential for circular logic.
 * binary
 * range
@@ -63,6 +53,17 @@ No easy way to get all the members of a bitfield like there is for enum.
 * versions: see ver1
 
 = Completed =
+
+
+== basic ==
+A number of the attributes of basics are dictated by the specifics of the source code of their class. However, some of them are used in codegen.
+
+* name
+* integral: is used together with countable
+* countable: is used together with integral to check whether enum classes need to be generated that use this basic type.
+* generic: dictated by the source code
+* size: dictated by the source code
+* convertible: dictated by the source code
 
 == verattr ==
 * name
@@ -125,6 +126,8 @@ Currently implemented as a bitfield with specific settings (with all the good/ba
 
 == struct ==
 
+* generic
+* convertible: determined by the specifics of the from_value function of that struct
 * name
 * module
 
